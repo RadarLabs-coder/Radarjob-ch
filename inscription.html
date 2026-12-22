@@ -100,6 +100,10 @@
 
   .submit-row{margin-top:30px}
   .submit-row .btn{width:100%;padding:16px;font-size:16px}
+  /* Pulsation du rappel d'offre pour attirer l'oeil */
+  @keyframes promoPulse{0%,100%{box-shadow:0 0 0 0 rgba(225,37,27,0);background:#FFF4F3}50%{box-shadow:0 0 0 7px rgba(225,37,27,.14);background:#FFE2DE}}
+  #promoNote{animation:promoPulse 1.4s ease-in-out infinite}
+  @media(prefers-reduced-motion:reduce){#promoNote{animation:none}}
   .form-msg{margin-top:14px;text-align:center;font-weight:700;color:var(--red);font-size:14.5px}
   .form-msg[hidden]{display:none}
 

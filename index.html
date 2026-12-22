@@ -361,6 +361,25 @@
   .price{display:flex;align-items:baseline;gap:6px;margin:18px 0 0}
   .price .amt{font-family:"Archivo";font-weight:900;font-size:46px;letter-spacing:-.03em;color:#fff}
   .price .per{color:rgba(255,255,255,.55);font-size:14px;font-family:"IBM Plex Mono"}
+  /* Prix festif (offre de fêtes) */
+  .price[hidden]{display:none}
+  .price-xmas{margin:18px 0 0}
+  .price-xmas .garland{display:block;width:172px;height:20px;margin-bottom:8px}
+  .garland .bulbs circle{animation:twinkle 2.4s ease-in-out infinite}
+  .garland .bulbs circle:nth-child(2){animation-delay:.3s}
+  .garland .bulbs circle:nth-child(3){animation-delay:.6s}
+  .garland .bulbs circle:nth-child(4){animation-delay:.9s}
+  .garland .bulbs circle:nth-child(5){animation-delay:1.2s}
+  .garland .bulbs circle:nth-child(6){animation-delay:1.5s}
+  @keyframes twinkle{0%,100%{opacity:1}50%{opacity:.35}}
+  .xmas-badge{display:inline-block;background:var(--red);color:#fff;font-family:"Figtree",sans-serif;font-weight:800;font-size:11.5px;letter-spacing:.04em;padding:4px 11px;border-radius:999px;margin-bottom:10px}
+  .xmas-row{display:flex;align-items:baseline;gap:10px}
+  .xmas-row .amt-old{font-family:"Archivo",sans-serif;font-weight:800;font-size:26px;color:rgba(255,255,255,.5);text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:3px}
+  .xmas-row .amt{font-family:"Archivo",sans-serif;font-weight:900;font-size:46px;letter-spacing:-.03em;color:#fff}
+  .xmas-row .per{color:rgba(255,255,255,.6);font-size:13px;font-family:"IBM Plex Mono",monospace}
+  .xmas-after{color:rgba(255,255,255,.55);font-size:12px;margin-top:7px;font-family:"IBM Plex Mono",monospace}
+  .xmas-after b{color:#fff}
+  @media(prefers-reduced-motion:reduce){.garland .bulbs circle{animation:none}}
   .plan-sep{height:1px;background:rgba(255,255,255,.1);margin:22px 0}
   .plan-plus{font-size:13px;color:rgba(255,255,255,.5);margin-bottom:14px}
   .plan ul{list-style:none;margin:0 0 26px;display:flex;flex-direction:column;gap:14px;flex:1}
@@ -759,7 +778,27 @@
           Standard
         </div>
         <div class="plan-sub">On vous prévient.</div>
-        <div class="price"><span class="amt">39</span><span class="per">CHF / mois</span></div>
+        <div class="price-xmas" id="priceXmas">
+          <svg class="garland" viewBox="0 0 240 24" aria-hidden="true">
+            <path d="M2 4 Q 40 20 80 7 T 158 7 T 238 4" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.4"/>
+            <g class="bulbs">
+              <circle cx="26" cy="13" r="3.3" fill="#E1251B"/>
+              <circle cx="60" cy="16" r="3.3" fill="#F5B301"/>
+              <circle cx="96" cy="12" r="3.3" fill="#2ECC71"/>
+              <circle cx="132" cy="16" r="3.3" fill="#3B82F6"/>
+              <circle cx="170" cy="12" r="3.3" fill="#E1251B"/>
+              <circle cx="208" cy="15" r="3.3" fill="#F5B301"/>
+            </g>
+          </svg>
+          <span class="xmas-badge">🎄 Offre de fêtes · −50&nbsp;%</span>
+          <div class="xmas-row">
+            <span class="amt-old">39</span>
+            <span class="amt">19.50</span>
+            <span class="per">CHF le 1<sup>er</sup> mois</span>
+          </div>
+          <div class="xmas-after">puis 39 CHF/mois · code <b>NOEL50</b></div>
+        </div>
+        <div class="price" id="priceNormal" hidden><span class="amt">39</span><span class="per">CHF / mois</span></div>
         <div class="plan-sep"></div>
         <ul>
           <li><svg class="ic-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M20 6L9 17l-5-5"/></svg> 5 recherches actives</li>
@@ -985,18 +1024,24 @@
   // Offre de fêtes : compte à rebours (fin le 6 janvier 2027, 23:59 heure suisse).
   (function(){
     var END = new Date('2027-01-06T23:59:59+01:00').getTime();
-    var bar = document.getElementById('promoBar');
+    function endPromo(){
+      var bar = document.getElementById('promoBar'); if(bar) bar.hidden = true;
+      var px = document.getElementById('priceXmas'); if(px) px.hidden = true;
+      var pn = document.getElementById('priceNormal'); if(pn) pn.hidden = false;
+    }
+    if(Date.now() > END){ endPromo(); return; }
     var out = document.getElementById('promoCount');
-    if(!bar || !out){ return; }
     function pad(n){ return (n<10?'0':'')+n; }
     function tick(){
       var d = END - Date.now();
-      if(d <= 0){ bar.hidden = true; return; }
-      var j = Math.floor(d/86400000);
-      var h = Math.floor(d%86400000/3600000);
-      var m = Math.floor(d%3600000/60000);
-      var s = Math.floor(d%60000/1000);
-      out.textContent = ' · plus que ' + j + 'j ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      if(d <= 0){ endPromo(); return; }
+      if(out){
+        var j = Math.floor(d/86400000);
+        var h = Math.floor(d%86400000/3600000);
+        var m = Math.floor(d%3600000/60000);
+        var s = Math.floor(d%60000/1000);
+        out.textContent = ' · plus que ' + j + 'j ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      }
       setTimeout(tick, 1000);
     }
     tick();

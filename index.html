@@ -105,7 +105,7 @@
     linear-gradient(#fff,#fff) center/3px 9px no-repeat}
 
   /* Header */
-  header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+  header{position:sticky;top:var(--promo-h,0px);z-index:50;background:rgba(255,255,255,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
   .nav{display:flex;align-items:center;justify-content:space-between;height:70px}
   .logo{display:flex;align-items:center;gap:10px;font-family:"Archivo";font-weight:900;font-size:21px;letter-spacing:-.03em}
   .brand-job{color:var(--red)}
@@ -140,7 +140,7 @@
   /* Bouton "Créer mon radar" avec menu (créer / modifier) */
   .cta-row{position:relative;z-index:5}
   /* Bandeau offre de fêtes */
-  .promo-bar{display:block;background:var(--red);color:#fff;text-align:center;font-family:"Figtree",sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;line-height:1.45;text-decoration:none}
+  .promo-bar{display:block;position:sticky;top:0;z-index:60;background:var(--red);color:#fff;text-align:center;font-family:"Figtree",sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;line-height:1.45;text-decoration:none}
   .promo-bar:hover{background:var(--red-700)}
   .promo-bar b{font-weight:800}
   .promo-bar sup{font-size:.7em}
@@ -1024,12 +1024,18 @@
   // Offre de fêtes : compte à rebours (fin le 6 janvier 2027, 23:59 heure suisse).
   (function(){
     var END = new Date('2027-01-06T23:59:59+01:00').getTime();
+    var bar = document.getElementById('promoBar');
     function endPromo(){
-      var bar = document.getElementById('promoBar'); if(bar) bar.hidden = true;
+      if(bar) bar.hidden = true;
+      document.documentElement.style.setProperty('--promo-h', '0px');
       var px = document.getElementById('priceXmas'); if(px) px.hidden = true;
       var pn = document.getElementById('priceNormal'); if(pn) pn.hidden = false;
     }
     if(Date.now() > END){ endPromo(); return; }
+    // Décale le menu collant de la hauteur du bandeau (pour qu'il reste figé en haut).
+    function setPromoH(){ if(bar && !bar.hidden){ document.documentElement.style.setProperty('--promo-h', bar.offsetHeight + 'px'); } }
+    setPromoH();
+    window.addEventListener('resize', setPromoH);
     var out = document.getElementById('promoCount');
     function pad(n){ return (n<10?'0':'')+n; }
     function tick(){
@@ -1042,6 +1048,7 @@
         var s = Math.floor(d%60000/1000);
         out.textContent = ' · plus que ' + j + 'j ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
       }
+      setPromoH();
       setTimeout(tick, 1000);
     }
     tick();

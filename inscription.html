@@ -234,6 +234,7 @@
       </div>
 
       <div class="submit-row">
+        <p id="promoNote" style="margin:0 0 14px;text-align:center;background:#FFF4F3;border:1px solid #F3C9C6;color:#B81B12;font-size:13px;font-weight:600;padding:10px 12px;border-radius:10px">🎄 Offre de fêtes : à l'étape du paiement, entrez le code <b>NOEL50</b> pour <b>−50&nbsp;% sur votre 1<sup>er</sup> mois</b>.</p>
         <button type="submit" class="btn btn-primary" id="submitBtn">Continuer vers le paiement sécurisé</button>
         <p class="form-msg" id="formMsg" hidden></p>
         <p style="margin-top:12px;text-align:center;font-size:12.5px;color:var(--muted)">En envoyant vos critères, vous acceptez notre <a href="/confidentialite.html" style="color:var(--muted);text-decoration:underline">politique de confidentialité</a>.</p>
@@ -367,6 +368,14 @@
         showMsg('Connexion impossible. Réessayez dans un instant.');
       });
     });
+  })();
+</script>
+<script>
+  // Masque le rappel de l'offre de fêtes après le 6 janvier 2027.
+  (function(){
+    var END = new Date('2027-01-06T23:59:59+01:00').getTime();
+    var note = document.getElementById('promoNote');
+    if(note && Date.now() > END){ note.style.display = 'none'; }
   })();
 </script>
 </body>

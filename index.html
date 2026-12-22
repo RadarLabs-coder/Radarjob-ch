@@ -139,6 +139,15 @@
   .ndi-tx small{display:block;font-size:11.5px;color:var(--muted);margin-top:2px}
   /* Bouton "Créer mon radar" avec menu (créer / modifier) */
   .cta-row{position:relative;z-index:5}
+  /* Bandeau offre de fêtes */
+  .promo-bar{display:block;background:var(--red);color:#fff;text-align:center;font-family:"Figtree",sans-serif;font-weight:600;font-size:13.5px;padding:9px 16px;line-height:1.45;text-decoration:none}
+  .promo-bar:hover{background:var(--red-700)}
+  .promo-bar b{font-weight:800}
+  .promo-bar sup{font-size:.7em}
+  .promo-code{display:inline-block;background:#0E0F11;color:#fff;font-weight:800;border-radius:6px;padding:2px 9px;margin:0 3px;letter-spacing:.06em}
+  .promo-count{opacity:.9;white-space:nowrap;margin-left:4px}
+  .promo-bar[hidden]{display:none}
+  @media(max-width:620px){.promo-bar{font-size:12px;padding:8px 12px}.promo-count{display:block;margin-left:0;margin-top:2px}}
   .radar-drop{display:inline-block}
   .radar-split{display:inline-flex;align-items:stretch}
   .cta-row .radar-split .btn{width:auto}
@@ -456,6 +465,10 @@
 <script>document.documentElement.classList.add('js')</script>
 </head>
 <body>
+
+<a class="promo-bar" id="promoBar" href="inscription.html">
+  🎄 <b>Offre de fêtes</b> — <b>−50&nbsp;%</b> sur votre 1<sup>er</sup> mois avec le code <span class="promo-code">NOEL50</span><span class="promo-count" id="promoCount"></span>
+</a>
 
 <header>
   <div class="wrap nav">
@@ -966,6 +979,27 @@
     document.addEventListener('keydown', function(e){
       if(e.key==='Escape'){ drop.classList.remove('open'); btn.setAttribute('aria-expanded','false'); }
     });
+  })();
+</script>
+<script>
+  // Offre de fêtes : compte à rebours (fin le 6 janvier 2027, 23:59 heure suisse).
+  (function(){
+    var END = new Date('2027-01-06T23:59:59+01:00').getTime();
+    var bar = document.getElementById('promoBar');
+    var out = document.getElementById('promoCount');
+    if(!bar || !out){ return; }
+    function pad(n){ return (n<10?'0':'')+n; }
+    function tick(){
+      var d = END - Date.now();
+      if(d <= 0){ bar.hidden = true; return; }
+      var j = Math.floor(d/86400000);
+      var h = Math.floor(d%86400000/3600000);
+      var m = Math.floor(d%3600000/60000);
+      var s = Math.floor(d%60000/1000);
+      out.textContent = ' · plus que ' + j + 'j ' + pad(h) + 'h ' + pad(m) + 'm ' + pad(s) + 's';
+      setTimeout(tick, 1000);
+    }
+    tick();
   })();
 </script>
 </body>
